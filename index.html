@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Be My Valentine?</title>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: #fce4ec;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    overflow: hidden;
+}
+
+/* Floating hearts container */
+.floating-hearts {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.container {
+    position: relative;
+    z-index: 10;
+}
+
+h1 {
+    color: #d81b60;
+    font-size: 2rem;
+    margin-bottom: 20px;
+}
+
+img {
+    width: 200px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.btn-group {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    height: 80px;
+}
+
+button {
+    padding: 15px 40px;
+    font-size: 1.2rem;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.yes-btn {
+    background-color: #e91e63;
+    color: white;
+    font-weight: bold;
+    z-index: 10;
+}
+
+.no-btn {
+    background-color: white;
+    color: #333;
+    border: 1px solid #ccc;
+    font-weight: bold;
+    z-index: 20;
+}
+
+/* Shake animation (your exact code) */
+@keyframes shake {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-5px); }
+    100% { transform: translateX(0); }
+}
+
+/* Floating heart style */
+.heart {
+    position: absolute;
+    bottom: -20px;
+    font-size: 20px;
+    animation: floatUp linear forwards;
+    opacity: 0.8;
+}
+
+@keyframes floatUp {
+    0% {
+        transform: translateY(0) scale(0.8);
+        opacity: 0;
+    }
+    10% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(-100vh) scale(1.4);
+        opacity: 0;
+    }
+}
+
+.success-message {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1000;
+    width: 100%;
+}
+
+.question-screen {
+    transition: opacity 0.5s ease;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Floating hearts -->
+<div class="floating-hearts"></div>
+
+<div class="container">
+    <div class="question-screen">
+        <img src="https://media.giphy.com/media/cLS1cfxvGOPVpf9g3y/giphy.gif">
+        <h1>Will you be my Valentine?</h1>
+
+        <div class="btn-group">
+            <button class="yes-btn" onclick="acceptLove()">Yes</button>
+            <button class="no-btn" id="noBtn" onclick="moveNoButton()">No</button>
+        </div>
+    </div>
+</div>
+
+<div class="success-message">
+    <img src="https://media.giphy.com/media/T86i6yDyOYz7J6dPhf/giphy.gif">
+    <h1>YAY! I love you! ❤️</h1>
+</div>
+
+<script>
+let clickCount = 0;
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.querySelector(".yes-btn");
+const heartsContainer = document.querySelector(".floating-hearts");
+let isAbsolute = false;
+
+/* Floating hearts generator */
+function createHeart() {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    const hearts = ["❤️", "💖", "💕", "💘"];
+    heart.innerHTML = hearts[Math.floor(Math.random() * hearts.length)];
+
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.animationDuration = (3 + Math.random() * 3) + "s";
+    heart.style.fontSize = (14 + Math.random() * 20) + "px";
+
+    heartsContainer.appendChild(heart);
+
+    setTimeout(() => heart.remove(), 6000);
+}
+
+/* Create hearts continuously */
+setInterval(createHeart, 500);
+
+/* NO button logic */
+function moveNoButton() {
+    clickCount++;
+
+    // Shake first
+    noBtn.style.animation = "shake 0.3s";
+    setTimeout(() => {
+        noBtn.style.animation = "";
+        moveButton();
+    }, 300);
+}
+
+function moveButton() {
+    // Grow YES
+    yesBtn.style.transform = `scale(${1 + clickCount * 0.4})`;
+
+    // Shrink NO
+    let noSize = 1 - clickCount * 0.1;
+    if (noSize < 0) noSize = 0;
+
+    // Switch to fixed position once
+    if (!isAbsolute) {
+        const rect = noBtn.getBoundingClientRect();
+        noBtn.style.position = "fixed";
+        noBtn.style.left = rect.left + "px";
+        noBtn.style.top = rect.top + "px";
+        isAbsolute = true;
+    }
+
+    // Random position
+    const padding = 60;
+    const x = Math.random() * (window.innerWidth - padding * 2) + padding;
+    const y = Math.random() * (window.innerHeight - padding * 2) + padding;
+
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+    noBtn.style.transform = `scale(${noSize})`;
+}
+
+/* YES button */
+function acceptLove() {
+    document.querySelector(".question-screen").style.opacity = "0";
+    setTimeout(() => {
+        document.querySelector(".question-screen").style.display = "none";
+        document.querySelector(".success-message").style.display = "block";
+
+        // Heart burst + confetti
+        for (let i = 0; i < 20; i++) createHeart();
+        fireConfetti();
+    }, 500);
+}
+
+function fireConfetti() {
+    confetti({ particleCount: 200, spread: 120, origin: { y: 0.6 } });
+}
+</script>
+
+</body>
+              </html>
